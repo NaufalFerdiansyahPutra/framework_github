@@ -35,6 +35,11 @@
                     <a href="{{ url('/') }}" class="nav-item nav-link active">Beranda</a>
                     <a href="{{ url('/umkm-list') }}" class="nav-item nav-link">Daftar UMKM</a>
                     <a href="{{ url('/menu') }}" class="nav-item nav-link">Produk</a>
+                    
+                    <a href="{{ url('/cart') }}" class="nav-item nav-link">
+                        <i class="fa fa-shopping-cart text-primary"></i> 
+                        <span class="badge badge-primary">{{ count((array) session('cart')) }}</span>
+                    </a>
 
                     @auth
                         <div class="nav-item dropdown">
@@ -43,6 +48,7 @@
                                 @if(Auth::user()->isSeller())
                                     <a href="{{ url('/my-shop') }}" class="dropdown-item">Kelola Toko (CRUD Produk)</a>
                                 @endif
+                                <a href="{{ url('/riwayat-pesanan') }}" class="dropdown-item">Pesanan Saya</a>
                                 <div class="dropdown-divider"></div>
                                 <form action="{{ route('logout') }}" method="POST" class="d-inline">
                                     @csrf

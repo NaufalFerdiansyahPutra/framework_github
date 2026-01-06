@@ -35,10 +35,18 @@
                     <a href="{{ route('guest.umkm.index') }}" class="nav-item nav-link">Daftar UMKM</a>
                     <a href="{{ route('menu') }}" class="nav-item nav-link">Produk</a>
 
+                    <a href="{{ route('cart.index') }}" class="nav-item nav-link">
+                        <i class="fa fa-shopping-cart text-primary"></i> 
+                        <span class="badge badge-primary">{{ count((array) session('cart')) }}</span>
+                    </a>
+
                     @auth
                         <div class="nav-item dropdown">
                             <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown">Akun Saya</a>
                             <div class="dropdown-menu text-capitalize">
+                                <a href="{{ route('guest.orders.history') }}" class="dropdown-item">
+                                    <i class="fa fa-history mr-2 text-primary"></i> Pesanan Saya
+                                </a>
                                 <div class="dropdown-divider"></div>
                                 @if(Auth::user()->isSeller())
                                     <a href="{{ url('/my-shop') }}" class="dropdown-item">

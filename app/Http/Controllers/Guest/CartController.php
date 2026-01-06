@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Produk;
 use App\Models\Pesanan;
 use App\Models\DetailPesanan;
+use App\Models\Warga;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class CartController extends Controller
 {
@@ -70,20 +72,33 @@ class CartController extends Controller
                 $total += $item['price'] * $item['quantity'];
             }
 
+            // Cari atau Buat Warga berdasarkan User Login (sesuai sql.sql)
+            $warga = Warga::firstOrCreate(
+                ['email' => Auth::user()->email],
+                [
+                    'no_ktp'        => Str::padLeft((string) Auth::id(), 16, '0'),
+                    'nama'          => Auth::user()->first_name,
+                    'jenis_kelamin' => 'Laki-laki',
+                    'agama'         => 'Islam',
+                ]
+            );
+
             // 1. Simpan ke tabel pesanans
             $pesanan = Pesanan::create([
-                'user_id' => Auth::id(),
-                'total_harga' => $total,
-                'status_pembayaran' => 'pending'
+                'nomor_pesanan' => 'INV-' . strtoupper(Str::random(10)),
+                'warga_id'      => $warga->warga_id,
+                'total'         => $total,
+                'status'        => 'baru'
             ]);
 
             // 2. Simpan setiap item ke detail_pesanans
             foreach ($cart as $id => $details) {
                 DetailPesanan::create([
-                    'pesanan_id' => $pesanan->pesanan_id,
-                    'produk_id'  => $id,
-                    'jumlah'     => $details['quantity'],
-                    'subtotal'   => $details['price'] * $details['quantity']
+                    'pesanan_id'   => $pesanan->pesanan_id,
+                    'produk_id'    => $id,
+                    'qty'          => $details['quantity'],
+                    'harga_satuan' => $details['price'],
+                    'subtotal'     => $details['price'] * $details['quantity']
                 ]);
             }
         });
@@ -96,14 +111,20 @@ class CartController extends Controller
 
     // Menampilkan riwayat pesanan user
     public function history()
-{
-    // Mengambil pesanan milik user yang login
-    // details.produk artinya: ambil rincian pesanan DAN data produknya sekaligus
-    $pesanans = Pesanan::where('user_id', Auth::id())
-                ->with('details.produk') 
-                ->orderBy('created_at', 'desc')
-                ->get();
+    {
+        // Cari Warga user saat ini
+        $warga = Warga::where('email', Auth::user()->email)->first();
 
-    return view('guest.cart.history', compact('pesanans'));
-}
+        if(!$warga) {
+            $pesanans = collect([]);
+        } else {
+            // Mengambil pesanan milik warga yang login
+            $pesanans = Pesanan::where('warga_id', $warga->warga_id)
+                        ->with('detailPesanan.produk') 
+                        ->orderBy('created_at', 'desc')
+                        ->get();
+        }
+
+        return view('guest.cart.history', compact('pesanans'));
+    }
 }

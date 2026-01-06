@@ -73,6 +73,13 @@
                                                     Stok: {{ $p->stok }}
                                                 </span>
                                             </p>
+                                            
+                                            <form action="{{ route('cart.add', $p->produk_id) }}" method="POST" class="mt-3">
+                                                @csrf
+                                                <button type="submit" class="btn btn-primary btn-sm btn-block" {{ $p->stok < 1 ? 'disabled' : '' }}>
+                                                    <i class="fa fa-shopping-cart mr-2"></i>Tambah ke Keranjang
+                                                </button>
+                                            </form>
                                         </div>
                                     </div>
                                 </div>

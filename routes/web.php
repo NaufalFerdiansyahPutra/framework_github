@@ -53,10 +53,19 @@ Route::middleware(['auth'])->prefix('my-shop')->name('guest.shop.')->group(funct
     Route::delete('/product/{id}', [SellerController::class, 'destroyProduct'])->name('product.destroy');
 
     // EDIT PROFIL TOKO
-    // Route ini yang tadi error, sekarang sudah benar di sini:
     Route::get('/umkm/edit', [UmkmController::class, 'edit'])->name('umkm.edit');
     Route::put('/umkm/update', [UmkmController::class, 'update'])->name('umkm.update');
+});
 
+Route::middleware(['auth'])->group(function () {
+    Route::prefix('cart')->name('cart.')->group(function () {
+        Route::get('/', [CartController::class, 'index'])->name('index');
+        Route::post('/add/{id}', [CartController::class, 'add'])->name('add');
+        Route::delete('/remove/{id}', [CartController::class, 'remove'])->name('remove');
+        Route::post('/checkout', [CartController::class, 'checkout'])->name('checkout');
+    });
+
+    Route::get('/riwayat-pesanan', [CartController::class, 'history'])->name('guest.orders.history');
 });
 
 /* --- 5. REDIRECT LAINNYA --- */
